@@ -39,26 +39,24 @@ More on that in the [[#ai-stance][AI stance]].
 
 * Background / motivation
 
-fork of libinput-gestures
-https://github.com/bulletmark/libinput-gestures
+This project started over 6 years ago when I got a touchscreen laptop and decided to make it work with https://github.com/bulletmark/libinput-gestures
 
-PR adding touch gestures rejected
-https://github.com/bulletmark/libinput-gestures/pull/247
+Thinking my addition would be of interest to people I submitted them as a PR https://github.com/bulletmark/libinput-gestures/pull/247, which was rejected by the maintainer.
+The way the maintainer answered was a bit unsettling but I then decided it wasn't worth the hassle, understood their position of not wanting to maintain code they didn't write themselves, and was content with what I had for myself.
 
-works fine for me
-the maintainer is an asshat
-examples of PR and issues:
-Stepped continuous action: https://github.com/bulletmark/libinput-gestures/pull/216
-App-specific actions: https://github.com/bulletmark/libinput-gestures/pull/195
-Continuous gestures: https://github.com/bulletmark/libinput-gestures/pull/157
-https://github.com/bulletmark/libinput-gestures/pull/148
-https://github.com/bulletmark/libinput-gestures/issues/377
-Configurable threshold: https://github.com/bulletmark/libinput-gestures/pull/153
-Early gesture actions: https://github.com/bulletmark/libinput-gestures/pull/38
-https://github.com/bulletmark/libinput-gestures/issues/374
-etc., etc., you get the gist
+Fast-forward to 2026, and my addition are still working without any additional work apart from a small change in libinput debug-events output breaking the parsing but that was really easy to fix.
+But I'm also finding myself a bit limited by the way libinput-gestures interprets gestures only as they are completed and am yearning for more features.
+Going back to the libinput-gestures repo and visiting various Issues and PRs it becomes apparent the maintainer is not… on the more pro-social side and almost every Issue and PR are met with dismissal ("I don't see the need for it", "I don't want to do that", "I doesn't work like that", "Your code is ugly", "Just fork it")
 
-motivated me to make a fork and address some feature requests and own desires
+Here's a small sample of Issues/PR with features request and/or their implementation, all met with very impolite refusals:
+
+- Stepped continuous action: https://github.com/bulletmark/libinput-gestures/pull/216
+- App-specific actions: https://github.com/bulletmark/libinput-gestures/pull/195
+- Continuous gestures: https://github.com/bulletmark/libinput-gestures/pull/157, https://github.com/bulletmark/libinput-gestures/pull/148, https://github.com/bulletmark/libinput-gestures/issues/377
+- Configurable threshold: https://github.com/bulletmark/libinput-gestures/pull/153
+- Early gesture actions: https://github.com/bulletmark/libinput-gestures/pull/38, https://github.com/bulletmark/libinput-gestures/issues/374
+
+All of this irked me enough that it gave me the motivation to actually go and fork the damn tool, if the maintainer wasn't willing to improve it in any way, and go and implement all those features.
 
 libinput inner workings not really configurable to worked around that
 No configurable user options: https://wayland.freedesktop.org/libinput/doc/latest/faqs.html#can-you-add-a-configuration-option-for-feature
@@ -69,7 +67,7 @@ Complex state machine for gesture recognition: https://gitlab.freedesktop.org/li
 initially a fork but more a ship of theseus situation, nearly everything rewritten from scratch
 
 #+html:<details><summary>
-** People coming from libinput-gestures, read this:
+** If you're coming from libinput-gestures, read this:
 #+html:</summary>
 
 Your libinput-gestures config can /almost/ be used as if libinput-touch was a drop-in replacement.
@@ -121,9 +119,7 @@ In case your configuration predates that change, you'll have to update it anyway
 
 #+html:</details>
 
-#+html:<details><summary>
 * Installation
-#+html:</summary>
 
 Some python dependencies:
 - ~python-xlib~ (optional, used on X11 to enable per-application actions and screen rotation detection)
@@ -138,11 +134,8 @@ sudo gpasswd -a $USER input
 #+end_src>
 
 Archlinux users can use the provided PKGBUILD for an easy installation.
-#+html:</details>
 
-#+html:<details><summary>
 * Running
-#+html:</summary>
 
 ** Command-line options
 
@@ -159,11 +152,7 @@ Enable and start the provided systemd service.
 systemctl --user enable libinput-touch.service --now
 #+end_src
 
-#+html:</details>
-
-#+html:<details><summary>
 * Configuration
-#+html:</summary>
 
 Configuration is read from command-line switches, or through a user-provided ~libinput-touch.conf~ file in ~$XDG-CONFIG~ or a system-wide configuration in ~/etc/libinput-touch.conf~
 
@@ -522,7 +511,6 @@ Since a touchscreen is usually much larger than a touchpad, the touch_multiplier
 
 The touch_finger_tolerance is the time before a new finger touch or a finger being lifted is registered. This helps dealing with small touch misses, as well as giving enough time to lift all fingers after a gesture without it being seen as a cancelled gesture.
 
-#+html:</details>
 * What's next
 
 Everything in here is mirrored into specific issues that go into greater detail and let you comment.

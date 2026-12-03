@@ -1,7 +1,7 @@
 # Maintainer: Maxime Wack <contact@maximewack.com>
 
 pkgname=libinput-touch
-pkgver=0.0.9
+pkgver=r419.9d456ae
 pkgrel=1
 pkgdesc='Rich automations for touchpads and touchscreens'
 arch=('any')
@@ -14,7 +14,7 @@ depends=(
 )
 makedepends=('git')
 optdepends=('python-xlib: for per-application rules and screen rotation detection')
-source=("${pkgname}::git+https://github.com/maximewack/${pkgname}.git#branch=touchscreen")
+source=("${pkgname}::git+https://github.com/maximewack/${pkgname}.git#branch=install")
 sha512sums=('SKIP')
 install="${pkgname}.install"
 
@@ -27,6 +27,6 @@ pkgver() {
 
 package() {
   cd "${srcdir}/${pkgname}"
-  make install "${pkgname}"
+  make install DESTDIR="${pkgdir}"
 }
 
