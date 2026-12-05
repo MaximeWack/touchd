@@ -1,4 +1,4 @@
-pkgname=libinput-touch
+pkgname=touchd
 
 post_install() {
   echo 'post_install script'

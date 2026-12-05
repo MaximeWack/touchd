@@ -12,7 +12,7 @@
 # General Public License at <http://www.gnu.org/licenses/> for more
 # details.
 
-pkgname=libinput-touch
+pkgname=touchd
 
 all:
 	@echo "Run 'sudo make install|remove'"

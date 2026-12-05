@@ -1,37 +1,24 @@
-* Libinput-touch
+* touchd
 
-Libinput-touch is a tool for creating touchscreen automations.
-Think autohotkey/sxhkd/etc. but for touchpads and touchscreens.
+touchd is the missing touch layer for linux systems.
+Make your desktop environment and any application touch-aware by binding touch gestures to commands, keystrokes, or touchpad gestures events.
 
-With libinput-touch you can transform any desktop environment, window manager, or any application really, into a touch-enabled program!
+See the demo below for a quick tour of the features.
 
-It supports libinput touchpad gestures with up to 5 fingers (depending on your hardware):
-- swipe (all fingers move in the same direction: up/down/left/right)
-- pinch (in/out)
-- rotate (clockwise/counterclockwise)
-- holding [+ gesture]
+<demo>
 
-It also supports the same gestures on a touchscreen with up to 10 fingers (depending on your hardware)
+touchd supports:
+- simple gestures (swipe, pinch, rotate, hold [+ gesture])
+- continuous gestures
+- chainable gestures
+- per-application gestures
+- tablet-mode switch
+- device rotation
+- dynamic configuration reload
+- keystroke emulation
+- touchpad gesture translation
 
-It also supports libinput switches (on/off):
-- lid
-- tablet-mode
-- keypad-slide
-
-Each motion can be configured to run an arbitrary command at the end of the motion, but we also support more complex actions:
-- continuously updated gestures
-- early command execution as soon as a gesture is recognized
-- chainable gestures (think like continuous but with discrete execution)
-- alternative command to execute when a motion is cancelled (libinput reports a gesture as cancelled if it's not "cleanly" terminated, ie all fingers are lifted within a very small amount of time)
-
-And some more good stuff such as:
-- device rotation for touchscreens (only on X11)
-- dynamic reload on configuration change
-- libinput gesture emulation
-- touchscreen gesture translation
-- application-specific actions (only on X11)
-
-These can be configured to create complex interactions
+Actions can be bound to both touchpad and touchscreen gestures, or selectively, with any number of fingers supported by your device.
 
 I kinda hate that we now have to do that, but *this software was made without the use of AI whatsoever*.
 It is made *by humans, for humans*.
@@ -39,7 +26,7 @@ More on that in the [[#ai-stance][AI stance]].
 
 * Background / motivation
 
-This project started over 6 years ago when I got a touchscreen laptop and decided to make it work with https://github.com/bulletmark/libinput-gestures
+This project started over 6 years ago when I got a convertible touchscreen laptop (https://www.gadgets360.com/dell-latitude-7400-2-in-1-price-in-india-13115) and decided to make it work with https://github.com/bulletmark/libinput-gestures
 
 Thinking my addition would be of interest to people I submitted them as a PR https://github.com/bulletmark/libinput-gestures/pull/247, which was rejected by the maintainer.
 The way the maintainer answered was a bit unsettling but I then decided it wasn't worth the hassle, understood their position of not wanting to maintain code they didn't write themselves, and was content with what I had for myself.
@@ -70,7 +57,7 @@ initially a fork but more a ship of theseus situation, nearly everything rewritt
 ** If you're coming from libinput-gestures, read this:
 #+html:</summary>
 
-Your libinput-gestures config can /almost/ be used as if libinput-touch was a drop-in replacement.
+Your libinput-gestures config can /almost/ be used as if touchd was a drop-in replacement.
 However, I had to change a few things, so here's a guide to migrate your configuration.
 
 *** Breaking changes
@@ -96,7 +83,7 @@ To recap, you can:
 
 **** Options
 
-The ~device~ option has been removed. Libinput-touch listens to all devices relevant to the configured actions (ie: if no switch triggered action has been configured, libinput-touch will skip switch events)
+The ~device~ option has been removed. touchd listens to all devices relevant to the configured actions (ie: if no switch triggered action has been configured, touchd will skip switch events)
 
 The swipe_min_threshold setting is now in mm, a much easier unit to grasp for humans instead of dots which required you to either know your specific device resolution or doing some guesswork.
 
@@ -115,7 +102,7 @@ Libinput-gestures kept some old compatibilities, such as the way the libinput to
 If for some reason you still rely on such an old version of libinput, don't hesitate to open an issue and I'll consider adding a dedicated option.
 
 Libinput-gestures also kept some compatibility with an old configuration format of theirs using colons. This change in the configuration format occurred over 9 years ago, and I'm using colons to group actions in the configuration.
-In case your configuration predates that change, you'll have to update it anyway in you want to use libinput-touch!
+In case your configuration predates that change, you'll have to update it anyway in you want to use touchd!
 
 #+html:</details>
 
@@ -149,12 +136,12 @@ Archlinux users can use the provided PKGBUILD for an easy installation.
 Enable and start the provided systemd service.
 
 #+begin_src sh
-systemctl --user enable libinput-touch.service --now
+systemctl --user enable touchd.service --now
 #+end_src
 
 * Configuration
 
-Configuration is read from command-line switches, or through a user-provided ~libinput-touch.conf~ file in ~$XDG-CONFIG~ or a system-wide configuration in ~/etc/libinput-touch.conf~
+Configuration is read from command-line switches, or through a user-provided ~touchd.conf~ file in ~$XDG-CONFIG~ or a system-wide configuration in ~/etc/touchd.conf~
 
 ** Actions
 
@@ -230,7 +217,7 @@ However, you can use *modifiers* to modulate this behavior.
 With *pre* you can execute an action as soon as a gesture is recognized.
 
 For example:
-~swipe 2 left pre xterm~ will run xterm as soon as libinput-touch recognizes you are swiping left with 2 fingers, without waiting for you to finish the gesture and released your fingers.
+~swipe 2 left pre xterm~ will run xterm as soon as touchd recognizes you are swiping left with 2 fingers, without waiting for you to finish the gesture and released your fingers.
 
 This can be used to improve reactivity, but also as a block to build more complex, multistep actions (see the examples below)
 

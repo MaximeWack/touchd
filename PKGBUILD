@@ -1,6 +1,6 @@
 # Maintainer: Maxime Wack <contact@maximewack.com>
 
-pkgname=libinput-touch
+pkgname=touchd
 pkgver=r419.9d456ae
 pkgrel=1
 pkgdesc='Rich automations for touchpads and touchscreens'
