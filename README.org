@@ -3,9 +3,9 @@
 touchd is the missing touch layer for linux systems.
 Make your desktop environment and any application touch-aware by binding touch gestures to commands, keystrokes, or touchpad gestures events.
 
-See the demo below for a quick tour of the features.
+Watch the demo below for a quick tour of its features.
 
-<demo>
+https://github.com/user-attachments/assets/7660431c-8350-43fe-b457-960c275f708f
 
 touchd supports:
 - simple gestures (swipe, pinch, rotate, hold [+ gesture])
