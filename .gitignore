@@ -4,3 +4,4 @@ README.html
 *.pyc
 __pycache__
 *~
+/examples/
