@@ -1,126 +1,43 @@
 * touchd
 
-touchd is the missing touch layer for linux systems.
-Make your desktop environment and any application touch-aware by binding touch gestures to commands, keystrokes, or touchpad gestures events.
+*touchd* is the missing touch layer for linux systems.
+It can make your desktop environment and any application touch-aware by binding gestures to commands, keystrokes, or touchpad/mouse gestures events.
 
 Watch the demo below for a quick tour of its features.
 
 https://github.com/user-attachments/assets/7660431c-8350-43fe-b457-960c275f708f
 
-touchd supports:
+*touchd* supports:
 - simple gestures (swipe, pinch, rotate, hold [+ gesture])
 - continuous gestures
 - chainable gestures
-- per-application gestures
-- tablet-mode switch
-- device rotation
+- hardware switches (tablet-mode, lid, keypad-slide)
 - dynamic configuration reload
 - keystroke emulation
 - touchpad gesture translation
+- per-application gestures (X11 only)
+- device rotation (X11 only)
 
-Actions can be bound to both touchpad and touchscreen gestures, or selectively, with any number of fingers supported by your device.
+Actions can be configured to respond to touchpad gestures, touchscreen gestures, or both, with any number of fingers (supported by your device).
 
-I kinda hate that we now have to do that, but *this software was made without the use of AI whatsoever*.
-It is made *by humans, for humans*.
-More on that in the [[#ai-stance][AI stance]].
-
-* Background / motivation
-
-This project started over 6 years ago when I got a convertible touchscreen laptop (https://www.gadgets360.com/dell-latitude-7400-2-in-1-price-in-india-13115) and decided to make it work with https://github.com/bulletmark/libinput-gestures
-
-Thinking my addition would be of interest to people I submitted them as a PR https://github.com/bulletmark/libinput-gestures/pull/247, which was rejected by the maintainer.
-The way the maintainer answered was a bit unsettling but I then decided it wasn't worth the hassle, understood their position of not wanting to maintain code they didn't write themselves, and was content with what I had for myself.
-
-Fast-forward to 2026, and my addition are still working without any additional work apart from a small change in libinput debug-events output breaking the parsing but that was really easy to fix.
-But I'm also finding myself a bit limited by the way libinput-gestures interprets gestures only as they are completed and am yearning for more features.
-Going back to the libinput-gestures repo and visiting various Issues and PRs it becomes apparent the maintainer is not… on the more pro-social side and almost every Issue and PR are met with dismissal ("I don't see the need for it", "I don't want to do that", "I doesn't work like that", "Your code is ugly", "Just fork it")
-
-Here's a small sample of Issues/PR with features request and/or their implementation, all met with very impolite refusals:
-
-- Stepped continuous action: https://github.com/bulletmark/libinput-gestures/pull/216
-- App-specific actions: https://github.com/bulletmark/libinput-gestures/pull/195
-- Continuous gestures: https://github.com/bulletmark/libinput-gestures/pull/157, https://github.com/bulletmark/libinput-gestures/pull/148, https://github.com/bulletmark/libinput-gestures/issues/377
-- Configurable threshold: https://github.com/bulletmark/libinput-gestures/pull/153
-- Early gesture actions: https://github.com/bulletmark/libinput-gestures/pull/38, https://github.com/bulletmark/libinput-gestures/issues/374
-
-All of this irked me enough that it gave me the motivation to actually go and fork the damn tool, if the maintainer wasn't willing to improve it in any way, and go and implement all those features.
-
-libinput inner workings not really configurable to worked around that
-No configurable user options: https://wayland.freedesktop.org/libinput/doc/latest/faqs.html#can-you-add-a-configuration-option-for-feature
-No touchscreen gestures: https://wayland.freedesktop.org/libinput/doc/latest/gestures.html#touchscreen-gestures
-Hard-coded thresholds: https://gitlab.freedesktop.org/libinput/libinput/-/blob/main/src/evdev-mt-touchpad-gestures.c?ref_type=heads
-Complex state machine for gesture recognition: https://gitlab.freedesktop.org/libinput/libinput/-/blob/main/doc/touchpad-gestures-state-machine.svg?ref_type=heads
-
-initially a fork but more a ship of theseus situation, nearly everything rewritten from scratch
-
-#+html:<details><summary>
-** If you're coming from libinput-gestures, read this:
-#+html:</summary>
-
-Your libinput-gestures config can /almost/ be used as if touchd was a drop-in replacement.
-However, I had to change a few things, so here's a guide to migrate your configuration.
-
-*** Breaking changes
-
-**** Action ordering
-
-The number of fingers is now mandatory and needs to appear /before/ the motion, not /after/.
-ie: instead of gesture <gesture> <motion> [#fingers] <command> it is now gesture <gesture> <#fingers> <motion> <command>
-
-**** Extended gestures
-
-Diagonal directions for swiping gestures are no longer supported.
-Clockwise and anti-clockwise for pinch are now a separated gesture
-
-**** Naming
-
-Pinch with rotation is now explicitely a rotate, with cw (clockwise) and ccw (counter-clockwise) directions.
-
-To recap, you can:
-- swipe ~up~, ~down~, ~left~, or ~right~
-- pinch ~in~ or ~out~
-- rotate ~cw~ or ~ccw~
-
-**** Options
-
-The ~device~ option has been removed. touchd listens to all devices relevant to the configured actions (ie: if no switch triggered action has been configured, touchd will skip switch events)
-
-The swipe_min_threshold setting is now in mm, a much easier unit to grasp for humans instead of dots which required you to either know your specific device resolution or doing some guesswork.
-
-**** _internal commands
-
-So called _internal commands have completely been removed as they only implemented some DE-specific behavior.
-Use ~wmctrl~ or control tools specific to your window manager such as ~bspc~ for bspwm, ~i3-msg~ and ~sway-msg~ for i3 and sway, etc.
-
-*** What stays compatible
-
-Assuming you've swapped <directions> and <#fingers> and have adapted the naming convention, the behavior should stay the same, as the default for an action is to be executed at the end of a gesture
-
-*** Diffs in compatibility (libinput, lib-gestures)
-
-Libinput-gestures kept some old compatibilities, such as the way the libinput tools were named before v1.18. This was over 5 years ago.
-If for some reason you still rely on such an old version of libinput, don't hesitate to open an issue and I'll consider adding a dedicated option.
-
-Libinput-gestures also kept some compatibility with an old configuration format of theirs using colons. This change in the configuration format occurred over 9 years ago, and I'm using colons to group actions in the configuration.
-In case your configuration predates that change, you'll have to update it anyway in you want to use touchd!
-
-#+html:</details>
+I kinda hate that we now have to do that, but *this software was made without the use of AI whatsoever*.  
+It is made *by humans, for humans*.  
+More about that in the [[#ai-stance][AI stance]].
 
 * Installation
 
-Some python dependencies:
+*touchd* is a python script with only two required dependency and one optional dependency :
+- ~Libinput-tools~ (required for its ~libinput debug-events~ tool)
+- ~python-libevdev~ (required for gesture translation)
 - ~python-xlib~ (optional, used on X11 to enable per-application actions and screen rotation detection)
-- ~python-libevdev~ (required for gesture emulation and translation)
 
-Libinput-tools: ~libinput debug-events~ tool
-
-You need to add yourself to the input group and restart your session.
+Reading from the libinput events and emitting simulated events through libevdev requires that you add your user to the input group and restart your session.
 
 #+begin_src sh
 sudo gpasswd -a $USER input
 #+end_src>
 
-Archlinux users can use the provided PKGBUILD for an easy installation.
+Archlinux users can use the provided PKGBUILD for an easy installation, or install directly from the AUR.
 
 * Running
 
@@ -131,13 +48,66 @@ Archlinux users can use the provided PKGBUILD for an easy installation.
 - ~--debug~: verbose output without running the configured actions
 - ~--raw~: output the raw ~libinput debug-events~ output
 
-** Autostart
+** Running as a systemd service
 
 Enable and start the provided systemd service.
 
 #+begin_src sh
 systemctl --user enable touchd.service --now
 #+end_src
+
+#+html:<details><summary>
+* If you're coming from libinput-gestures, read this:
+#+html:</summary>
+
+Your libinput-gestures config can /almost/ be used as if touchd was a drop-in replacement.
+However, I had to change a few things, so here's a guide to migrate your configuration.
+
+** Breaking changes
+
+*** Action ordering
+
+The number of fingers is now mandatory and needs to appear /before/ the motion, not /after/.
+ie: instead of gesture <gesture> <motion> [#fingers] <command> it is now gesture <gesture> <#fingers> <motion> <command>
+
+*** Extended gestures
+
+Diagonal directions for swiping gestures are no longer supported.
+Clockwise and anti-clockwise for pinch are now a separated gesture
+
+*** Naming
+
+Pinch with rotation is now explicitely a rotate, with cw (clockwise) and ccw (counter-clockwise) directions.
+
+To recap, you can:
+- swipe ~up~, ~down~, ~left~, or ~right~
+- pinch ~in~ or ~out~
+- rotate ~cw~ or ~ccw~
+
+*** Options
+
+The ~device~ option has been removed. touchd listens to all devices relevant to the configured actions (ie: if no switch triggered action has been configured, touchd will skip switch events)
+
+The swipe_min_threshold setting is now in mm, a much easier unit to grasp for humans instead of dots which required you to either know your specific device resolution or doing some guesswork.
+
+*** _internal commands
+
+So called _internal commands have completely been removed as they only implemented some DE-specific behavior.
+Use ~wmctrl~ or control tools specific to your window manager such as ~bspc~ for bspwm, ~i3-msg~ and ~sway-msg~ for i3 and sway, etc.
+
+** What stays compatible
+
+Assuming you've swapped <directions> and <#fingers> and have adapted the naming convention, the behavior should stay the same, as the default for an action is to be executed at the end of a gesture
+
+** Diffs in compatibility (libinput, lib-gestures)
+
+Libinput-gestures kept some old compatibilities, such as the way the libinput tools were named before v1.18. This was over 5 years ago.
+If for some reason you still rely on such an old version of libinput, don't hesitate to open an issue and I'll consider adding a dedicated option.
+
+Libinput-gestures also kept some compatibility with an old configuration format of theirs using colons. This change in the configuration format occurred over 9 years ago, and I'm using colons to group actions in the configuration.
+In case your configuration predates that change, you'll have to update it anyway in you want to use touchd!
+
+#+html:</details>
 
 * Configuration
 
@@ -158,6 +128,26 @@ For now, we will focus on the base case:
 #+begin_src conf
 <gesture> <#fingers> <motion> <command>
 #+end_src
+
+**** Example
+
+https://github.com/user-attachments/assets/cfea917e-3224-462f-9ae6-3f4682b8b45c
+
+This shows 3 simple actions:
+- pinching out with 4 fingers starts gnome-pie, a radial launcher
+  libreoffice is launched, and we chose to create a new writer document
+- swiping up with 5 fingers shows onboard, an on-screen keyboard
+  and we begin typing
+- rotating counter-clockwise with 4 fingers closes the focused window
+
+#+begin_src 
+pinch 4 out gnome-pie --open 474
+swipe 5 up dbus-send --type=method_call --dest=org.onboard.Onboard /org/onboard/Onboard/Keyboard org.onboard.Onboard.Keyboard.ToggleVisible
+rotate 4 ccw bspc node --close
+#+end_src
+
+The ~dbus-send~ command might look a bit convoluted, but as a rule of thumb I think it is better to interact with running applications through dedicated means instead of emulating keystrokes with ~xdotool~. This prevents having to update your configuration if the application keybinding changes.
+However, such mechanisms don't always exist and you can use the built-in keyboard emulator to save a call to xdotool (see [[#keyboard-emulation][keyboard emulation]])
 
 Here are the different gestures:
 
@@ -193,6 +183,22 @@ It will trigger only if a gesture with the configured number of fingers happens 
 For example:
 
 ~hold+pinch 4 in xkill~ will let you kill any window by holding 4 fingers then pinching them inward.
+
+***** Examplee
+
+Configuring actions to trigger with a single finger swipe is in general to be avoided, but can be useful if guarded by having to hold first.
+
+https://github.com/user-attachments/assets/8abf5d37-72d2-4fde-8d1f-7296ea51937f
+
+Hold then swipe to move windows around, with chainable gestures.
+
+#+begin_src 
+touch hold+swipe 1:
+  left chain bspc node --swap west.normal.local
+  right chain bspc node --swap east.normal.local
+  up chain bspc node --swap north.normal.local
+  down chain bspc node --swap south.normal.local
+#+end_src
 
 *** Touchscreen gestures
 
@@ -245,12 +251,44 @@ For example, let's say you want to configure volume control by swiping 4 fingers
 Everything between the curly brackets is evaluated with python's ~eval~ in a local context containing only the gesture data.
 In theory this is still a security risk as there are tricks to break containement, but in any case you are already running a program that allows you to run arbitrary commands on your computer so… ¯\\_(ツ)_/¯
 
+***** Example
+
+We've already seen a simple example of continuous gesture for [[#using-ongoing-gesture-data-in-the-triggered-action][volume control]], but here's a more exotic one which helps showcase.
+I'm (ab)using a feature in bspwm which makes it possible to configure the global workspace padding to show the conky system monitor that is displayed on the desktop underneath.
+
+https://github.com/user-attachments/assets/f813fa0c-6f1e-4955-aeaa-a79dcdb5121c
+
+#+begin_src 
+swipe 4:
+  left:
+    continuous bspc config right_padding {int(max(0, 490 - 490 * (-x / 40 - 1) ** 4))}
+    post bspc config right_padding 0
+  right:
+    continuous bspc config left_padding {int(max(0, 490  -490 * (x / 40 - 1) ** 4))}
+    post bspc config left_padding 0
+#+end_src
+
+I'm using a quartic transform of the horizontal distance traveled during the swiping motion to give some "tension" to the movement.
+I'm using the *post* modifier to prevent a state in which the padding would not return to normal. Here padding returns to 0 whatever happens at the end of the gesture.
+
 **** chain
 
 Sometimes you might want to run consecutive actions but in a more discrete manner.
 *chain* acts as the *pre* modifier in that the action is triggered as soon as the gesture is recognized, but it resets it so that it can be triggered again without lifting the fingers.
 Actually, all actions with a similar gesture and number of fingers marked as *chain* can be composed together.
-See the [[#examples][examples]].
+
+***** Example
+
+https://github.com/user-attachments/assets/f1e155eb-3b89-4767-8253-92396ddff329
+
+Switching between desktops is the poster child for chained gestures, as repeating a 3 finger swipe over and over to navigate can quickly become tiresome.
+Using chained gestures it is very easy to continue switching desktop without lifting your fingers, and also revert the motion.
+
+#+begin_src 
+swipe 3:
+  left chain bspc desktop --focus next
+  right chain bspc desktop --focus prev
+#+end_src
 
 **** end
 
@@ -262,11 +300,70 @@ When a gesture is not properly ended (ie., not all fingers are lifted at once), 
 You can use the *post* modifier if you want a command to be run even in the case of a cancelled gesture.
 This is mostly useful when defining complex gestures as a fallback to restore state in case the gesture is aborted.
 
-*** Gesture emulation
+**** Complete example combining multiple modifiers
+
+We've seen [[#chained-gestures][desktop navigation with chained gestures]], but we can do better and allow carrying a window with us between desktops by holding first.
+
+Using bspwm, it is easy to achieve, we just run different commands for ~swipe 3~ and ~hold+swipe 3~.
+
+#+begin_src 
+swipe 3:
+  left chain bspc desktop --focus next
+  right chain bspc desktop --focus prev
+
+hold+swipe 3:
+  left chain bspc node --to-desktop next --follow
+  right chain bspc node --to-desktop prev --follow
+#+end_src
+
+Now, this can get confusing as it is not easy to tell if you held for long enough or not to carry a window, or that you've actually held for too long and are now moving a window around without intending to.
+This can be fixed with a bit of visual feedback, for example by popping the window of the tiling before moving it then putting it back in tiling mode after the gesture is ended.
+
+https://github.com/user-attachments/assets/728a3c47-9809-42c6-bd69-a4c98a976f05
+
+This way and as you can see at the end of the video, you can see the window being lifted before moving and have a choice to put it back.
+We do that by adding a simple hold action to execute early with *pre* to pop the window into floating mode, and an action to execute after a simple hold with *end* to put the window back into tiling mode.
+The window is also put back into tiling mode at the end of the hold+swipe gesture in any cases so that we never end up with a floating window.
+
+#+begin_src 
+swipe 3:
+  left chain bspc desktop --focus next
+  right chain bspc desktop --focus prev
+
+hold 3:
+  pre bspc node --state floating
+  end bspc node --state tiled
+
+hold+swipe 3:
+  left chain bspc node --to-desktop next --follow
+  right chain bspc node --to-desktop prev --follow
+
+  left post bspc node --state tiled
+  right post bspc node --state tiled
+#+end_src
+
+*** Keystrokes emulation
 
 *** Gesture translation
 
-*** Keyboard emulation
+**** Example
+
+mpv (a minimalistic but full featured video player) recognizes finger scroll gestures to control its internal volume with up/down and seek through the video with left/right.
+However, it doesn't support touchscreen gestures.
+Gesture translation repeats the finger motions seen by evdev and replays them in a gesture capable virtual device, while using /another/ virtual device cloned from the original touch device to keep the cursor in place.
+
+To make it work, gesture translation must be triggered early with the *pre* modifier.
+It is recommended to make these translations only per-application as they would interfere with the handling of touch interactions by touch-enabled applications like firefox/chrome.
+
+https://github.com/user-attachments/assets/426688e2-82cb-4608-bdc2-0b920b43bd06
+
+#+begin_src 
+[mpv]
+  
+swipe 2:
+  up pre _translate
+  down pre _translate
+#+end_src
 
 *** Switches
 
@@ -340,137 +437,6 @@ touch swipe 2:
 
 It is recommended to put you application-specific actions at the end of the config, but if needed you can still return to system-wide actions by using empty square brackets: []
 
-*** Examples
-
-**** Simple gesture
-
-https://github.com/user-attachments/assets/cfea917e-3224-462f-9ae6-3f4682b8b45c
-
-This shows 3 simple actions:
-- pinching out with 4 fingers starts gnome-pie, a radial launcher
-  libreoffice is launched, and we chose to create a new writer document
-- swiping up with 5 fingers shows onboard, an on-screen keyboard
-  and we begin typing
-- rotating counter-clockwise with 4 fingers closes the focused window
-
-#+begin_src 
-pinch 4 out gnome-pie --open 474
-swipe 5 up dbus-send --type=method_call --dest=org.onboard.Onboard /org/onboard/Onboard/Keyboard org.onboard.Onboard.Keyboard.ToggleVisible
-rotate 4 ccw bspc node --close
-#+end_src
-
-The ~dbus-send~ command might look a bit convoluted, but as a rule of thumb I think it is better to interact with running applications through dedicated means instead of emulating keystrokes with ~xdotool~. This prevents having to update your configuration if the application keybinding changes.
-However, such mechanisms don't always exist and you can use the built-in keyboard emulator to save a call to xdotool (see [[#keyboard-emulation][keyboard emulation]])
-
-**** Chained gestures
-
-https://github.com/user-attachments/assets/f1e155eb-3b89-4767-8253-92396ddff329
-
-Switching between desktops is the poster child for chained gestures, as repeating a 3 finger swipe over and over to navigate can quickly become tiresome.
-Using chained gestures it is very easy to continue switching desktop without lifting your fingers, and also revert the motion.
-
-#+begin_src 
-swipe 3:
-  left chain bspc desktop --focus next
-  right chain bspc desktop --focus prev
-#+end_src
-
-**** Continuous gesture
-
-We've already seen a simple example of continuous gesture for [[#using-ongoing-gesture-data-in-the-triggered-action][volume control]], but here's a more exotic one which helps showcase.
-I'm (ab)using a feature in bspwm which makes it possible to configure the global workspace padding to show the conky system monitor that is displayed on the desktop underneath.
-
-https://github.com/user-attachments/assets/f813fa0c-6f1e-4955-aeaa-a79dcdb5121c
-
-#+begin_src 
-swipe 4:
-  left:
-    continuous bspc config right_padding {int(max(0, 490 - 490 * (-x / 40 - 1) ** 4))}
-    post bspc config right_padding 0
-  right:
-    continuous bspc config left_padding {int(max(0, 490  -490 * (x / 40 - 1) ** 4))}
-    post bspc config left_padding 0
-#+end_src
-
-I'm using a quartic transform of the horizontal distance traveled during the swiping motion to give some "tension" to the movement.
-I'm using the *post* modifier to prevent a state in which the padding would not return to normal. Here padding returns to 0 whatever happens at the end of the gesture.
-
-**** Hold + gesture
-
-Configuring actions to trigger with a single finger swipe is in general to be avoided, but can be useful if guarded by having to hold first.
-
-https://github.com/user-attachments/assets/8abf5d37-72d2-4fde-8d1f-7296ea51937f
-
-Hold then swipe to move windows around, with chainable gestures.
-
-#+begin_src 
-touch hold+swipe 1:
-  left chain bspc node --swap west.normal.local
-  right chain bspc node --swap east.normal.local
-  up chain bspc node --swap north.normal.local
-  down chain bspc node --swap south.normal.local
-#+end_src
-
-**** Complex example
-
-We've seen [[#chained-gestures][desktop navigation with chained gestures]], but we can do better and allow carrying a window with us between desktops by holding first.
-
-Using bspwm, it is easy to achieve, we just run different commands for ~swipe 3~ and ~hold+swipe 3~.
-
-#+begin_src 
-swipe 3:
-  left chain bspc desktop --focus next
-  right chain bspc desktop --focus prev
-
-hold+swipe 3:
-  left chain bspc node --to-desktop next --follow
-  right chain bspc node --to-desktop prev --follow
-#+end_src
-
-Now, this can get confusing as it is not easy to tell if you held for long enough or not to carry a window, or that you've actually held for too long and are now moving a window around without intending to.
-This can be fixed with a bit of visual feedback, for example by popping the window of the tiling before moving it then putting it back in tiling mode after the gesture is ended.
-
-https://github.com/user-attachments/assets/728a3c47-9809-42c6-bd69-a4c98a976f05
-
-This way and as you can see at the end of the video, you can see the window being lifted before moving and have a choice to put it back.
-We do that by adding a simple hold action to execute early with *pre* to pop the window into floating mode, and an action to execute after a simple hold with *end* to put the window back into tiling mode.
-The window is also put back into tiling mode at the end of the hold+swipe gesture in any cases so that we never end up with a floating window.
-
-#+begin_src 
-swipe 3:
-  left chain bspc desktop --focus next
-  right chain bspc desktop --focus prev
-
-hold 3:
-  pre bspc node --state floating
-  end bspc node --state tiled
-
-hold+swipe 3:
-  left chain bspc node --to-desktop next --follow
-  right chain bspc node --to-desktop prev --follow
-
-  left post bspc node --state tiled
-  right post bspc node --state tiled
-#+end_src
-
-**** Gesture translation
-
-mpv (a minimalistic but full featured video player) recognizes finger scroll gestures to control its internal volume with up/down and seek through the video with left/right.
-However, it doesn't support touchscreen gestures.
-Gesture translation repeats the finger motions seen by evdev and replays them in a gesture capable virtual device, while using /another/ virtual device cloned from the original touch device to keep the cursor in place.
-
-To make it work, gesture translation must be triggered early with the *pre* modifier.
-It is recommended to make these translations only per-application as they would interfere with the handling of touch interactions by touch-enabled applications like firefox/chrome.
-
-https://github.com/user-attachments/assets/426688e2-82cb-4608-bdc2-0b920b43bd06
-
-#+begin_src 
-[mpv]
-  
-swipe 2:
-  up pre _translate
-  down pre _translate
-#+end_src
 
 ** Options
 
@@ -500,20 +466,19 @@ The touch_finger_tolerance is the time before a new finger touch or a finger bei
 
 * What's next
 
-Everything in here is mirrored into specific issues that go into greater detail and let you comment.
+Everything in here is mirrored into specific issues that go into greater detail and are open to participation.
 
-** Planned features
+** Missing features
 
-- [x] pinch gesture emulation
-- [ ] rotate gesture emulation
-
-** Maybe future features
+Some desired features ar still missing, some are hypotheticals for the moment.
+If you have any knowledge and/or interest in those features, please don't hesitate to contribute!
 
 - [ ] kinetic scrolling (aka coasting) for applications not supporting it natively (libinput does not support system-wide kinetic scrolling: https://wayland.freedesktop.org/libinput/doc/latest/faqs.html#kinetic-scrolling-does-not-work)
-- [ ] circular scrolling (though it now exists in the latest libinput sources without being documented, but seems to be directly only at round touchpads)
+- [ ] circular scrolling (though it now exists in the latest libinput sources without being documented, but seems to be directed at round touchpads)
 - [ ] pure libevdev implementation
 - [ ] handling of pressure-sensitive touchpads
-- [ ] handling graphical tablets tools (buttons, proximity, etc.)
+- [ ] per-application gestures on Wayland
+- [ ] device orientation on Wayland
 
 ** Wayland support
 
@@ -527,10 +492,9 @@ I'd gladly accept help on this issue too!
 
 * AI stance
 
-This software has been written entirely without the help of any so-called "AI" in any way shape or form.
+This software has been designed, coded, and documented entirely without using any AI service in any way shape or form.
 
-I have been programming computers as a hobby for more than 30 years and I have no desire delegating an activity I enjoy doing to a piece of software I have not even written myself.
-I have access to very locally-sourced, real, natural intelligence. Why would I forfeit this for sloppy average fake intelligence?
+I have been programming computers as a hobby for more than 30 years and I have no desire delegating an activity I enjoy to a piece of software I have not even written myself.
 
 What applies to me also applies to this codebase, and as such I will not accept issues and/or contributions that were produced by or with one of these tools.
 
